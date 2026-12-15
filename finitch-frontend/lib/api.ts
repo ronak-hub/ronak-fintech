@@ -25,8 +25,13 @@ export function getApiBaseUrl(): string {
   if (!['http:', 'https:'].includes(parsed.protocol)) {
     throw new Error('NEXT_PUBLIC_API_BASE_URL must use HTTP or HTTPS.');
   }
-  if (process.env.NODE_ENV === 'production' && parsed.protocol !== 'https:') {
-    throw new Error('NEXT_PUBLIC_API_BASE_URL must use HTTPS in production.');
+  const isLoopbackHost = ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname);
+  if (
+    process.env.NODE_ENV === 'production' &&
+    parsed.protocol === 'http:' &&
+    !isLoopbackHost
+  ) {
+    throw new Error('NEXT_PUBLIC_API_BASE_URL must use HTTPS outside local development.');
   }
   return configured.replace(/\/+$/, '');
 }

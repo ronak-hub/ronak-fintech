@@ -92,6 +92,36 @@ def test_google_redirect_uri_trims_surrounding_whitespace():
     )
 
 
+def test_google_oauth_start_uses_callback_host(client, monkeypatch):
+    monkeypatch.setattr(main.settings, "GOOGLE_CLIENT_ID", "test-client-id")
+    monkeypatch.setattr(main.settings, "GOOGLE_CLIENT_SECRET", "test-client-secret")
+    monkeypatch.setattr(
+        main.settings,
+        "GOOGLE_REDIRECT_URI",
+        "https://api.example.com/auth/google/callback",
+    )
+
+    response = client.get(
+        "/auth/google/login",
+        headers={"host": "api-alias.example.com"},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 307
+    assert response.headers["location"] == "https://api.example.com/auth/google/login"
+    assert "vaultic_oauth_state" not in response.cookies
+
+    canonical_response = client.get(
+        "/auth/google/login",
+        headers={"host": "api.example.com"},
+        follow_redirects=False,
+    )
+
+    assert canonical_response.status_code == 307
+    assert "vaultic_oauth_state" in canonical_response.cookies
+    assert "vaultic_oauth_verifier" in canonical_response.cookies
+
+
 def test_short_existing_passwords_remain_usable_for_login(client):
     with Session(engine) as session:
         user = User(

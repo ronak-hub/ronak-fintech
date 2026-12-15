@@ -190,17 +190,14 @@ The backend `/health` endpoint has been verified to report PostgreSQL connected.
 2. Set these environment variables on Render:
    - `SECRET_KEY` (Render-generated, unique and at least 32 characters)
    - `VAULTIC_WEBHOOK_SECRET`
-   - `CORS_ORIGINS` set to the exact HTTPS Vercel origin
-   - `FRONTEND_BASE_URL` set to the same HTTPS frontend origin
+   - `CORS_ORIGINS` and `FRONTEND_BASE_URL` default to `https://ronak-fintech.vercel.app` in the Blueprint; update both if the frontend domain changes
    - `ENVIRONMENT=production`
-   - Optional Google sign-in: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and
-     `GOOGLE_REDIRECT_URI` set to the exact HTTPS backend callback URL registered
-     in Google Cloud Console (`https://your-backend-url.onrender.com/auth/google/callback`)
+   - Optional Google sign-in: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; the Blueprint defaults `GOOGLE_REDIRECT_URI` to `https://vaultic-backend-j4jj.onrender.com/auth/google/callback`, which must also be registered in Google Cloud Console
    - Optional Gemini enrichment: `GOOGLE_API_KEY` (Wealth Audit sends SMS text only when a user explicitly opts in)
 3. Deploy the frontend on Vercel from the `finitch-frontend` folder. Set the
    project root directory to `finitch-frontend`.
 4. In Vercel, set:
-   - `NEXT_PUBLIC_API_BASE_URL=https://your-backend-url.onrender.com`
+   - `NEXT_PUBLIC_API_BASE_URL=https://vaultic-backend-j4jj.onrender.com`
    - Firebase web config is currently informational only; Firebase Auth, push notifications, and Storage are not integrated
    - Optional contact-form email: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASS`; optionally set `SMTP_SECURE`, `SMTP_FROM`, and `CONTACT_ADMIN_EMAIL`. Keep mail credentials in Vercel environment variables, never in source control. The contact endpoint returns 503 until SMTP is configured.
 5. Redeploy both services after setting all variables.

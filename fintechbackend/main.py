@@ -9,7 +9,7 @@ from datetime import datetime, date, timedelta
 import calendar
 import math
 from typing import Annotated, Optional
-from urllib.parse import urlencode, quote
+from urllib.parse import urlencode, quote, urlparse
 from hashlib import sha256
 import base64
 
@@ -363,6 +363,22 @@ def google_login(request: Request):
                 "Google OAuth is not configured. "
                 "Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your backend .env file."
             ),
+        )
+
+    callback_origin = urlparse(settings.GOOGLE_REDIRECT_URI)
+    callback_host = callback_origin.hostname
+    request_host = request.url.hostname
+    if (
+        callback_host
+        and request_host
+        and callback_host.casefold() != request_host.casefold()
+    ):
+        canonical_login_url = (
+            f"{callback_origin.scheme}://{callback_origin.netloc}/auth/google/login"
+        )
+        return RedirectResponse(
+            canonical_login_url,
+            status_code=status.HTTP_307_TEMPORARY_REDIRECT,
         )
 
     oauth_state = secrets.token_urlsafe(32)

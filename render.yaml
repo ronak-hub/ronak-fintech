@@ -20,15 +20,15 @@ services:
       - key: VAULTIC_WEBHOOK_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        sync: false
+        value: https://ronak-fintech.vercel.app
       - key: FRONTEND_BASE_URL
-        sync: false
+        value: https://ronak-fintech.vercel.app
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_REDIRECT_URI
-        sync: false
+        value: https://vaultic-backend-j4jj.onrender.com/auth/google/callback
       - key: GOOGLE_API_KEY
         sync: false
       - key: DB_POOL_SIZE
