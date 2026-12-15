@@ -352,7 +352,10 @@ async def signup(request: Request, user_data: AuthInput, session: Annotated[Sess
         raise HTTPException(status_code=400, detail="Identity already exists")
     except (SQLAlchemyError, ValueError) as error:
         session.rollback()
-        logger.exception("Identity creation failed")
+        logger.error(
+            "Identity creation failed: exception=%s",
+            type(error).__name__,
+        )
         raise HTTPException(
             status_code=500,
             detail="Unable to create identity due to a database or password configuration error.",

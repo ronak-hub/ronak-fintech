@@ -93,6 +93,7 @@ def create_db_and_tables():
                 }
                 postgres_columns = {
                     "destiny_summary": "TEXT DEFAULT 'SYSTEM INITIALIZING: Run diagnostic scan to map trajectory timeline profiles.'",
+                    "email": "TEXT",
                     "role": "TEXT DEFAULT 'user'",
                     "monthly_income": "DOUBLE PRECISION DEFAULT 0",
                     "rent": "DOUBLE PRECISION DEFAULT 0",
@@ -109,6 +110,10 @@ def create_db_and_tables():
                         conn.execute(text(
                             f'ALTER TABLE "user" ADD COLUMN "{column_name}" {column_type}'
                         ))
+
+                conn.execute(text(
+                    'CREATE UNIQUE INDEX IF NOT EXISTS ix_user_username ON "user" (username)'
+                ))
 
         if engine.dialect.name == "sqlite":
             with engine.connect() as conn:
