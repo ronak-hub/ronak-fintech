@@ -33,6 +33,24 @@ import json
 
 logger = logging.getLogger(__name__)
 
+
+def google_oauth_exchange_detail(status_code: int, provider_payload: object) -> str:
+    if status_code == 200:
+        return ""
+
+    provider_error = ""
+    if isinstance(provider_payload, dict):
+        provider_error = str(provider_payload.get("error", "")).strip().lower()
+
+    if provider_error == "redirect_uri_mismatch":
+        return "Google OAuth redirect URI mismatch. Register the exact callback URI in Google Cloud Console."
+    if provider_error == "invalid_grant":
+        return "Google authorization code expired or was already used. Start sign-in again."
+    if provider_error == "invalid_client":
+        return "Google OAuth client credentials are invalid. Check the backend client ID and secret."
+    return "Failed to exchange code for token"
+
+
 CATEGORY_FOOD_DINING = "Food & Dining"
 CATEGORY_BILLS_UTILITIES = "Bills & Utilities"
 CATEGORY_TRANSPORT_FUEL = "Transport & Fuel"
@@ -474,7 +492,25 @@ def google_callback(
                 detail="Google sign-in could not reach Google. Check backend network or proxy settings and retry.",
             ) from None
         if token_resp.status_code != 200:
-            raise HTTPException(status_code=400, detail="Failed to exchange code for token")
+            try:
+                provider_payload = token_resp.json()
+            except ValueError:
+                provider_payload = {}
+            provider_error = ""
+            if isinstance(provider_payload, dict):
+                provider_error = str(provider_payload.get("error", "")).strip().lower()
+            logger.warning(
+                "Google OAuth token exchange failed: status=%s error=%s",
+                token_resp.status_code,
+                provider_error or "unknown",
+            )
+            raise HTTPException(
+                status_code=400,
+                detail=google_oauth_exchange_detail(
+                    token_resp.status_code,
+                    provider_payload,
+                ),
+            )
 
         tokens = token_resp.json()
         access_token = tokens.get("access_token")

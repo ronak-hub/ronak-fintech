@@ -82,6 +82,23 @@ def test_production_settings_reject_sqlite_and_wildcard_cors():
         _ = wildcard_settings.cors_origins
 
 
+def test_google_oauth_exchange_error_details():
+    from main import google_oauth_exchange_detail
+
+    assert "redirect URI mismatch" in google_oauth_exchange_detail(
+        400,
+        {"error": "redirect_uri_mismatch"},
+    )
+    assert "Start sign-in again" in google_oauth_exchange_detail(
+        400,
+        {"error": "invalid_grant"},
+    )
+    assert "client credentials" in google_oauth_exchange_detail(
+        401,
+        {"error": "invalid_client"},
+    )
+
+
 def test_google_redirect_uri_trims_surrounding_whitespace():
     settings = Settings(
         GOOGLE_REDIRECT_URI=" \nhttps://vaultic.example/auth/google/callback\n "
