@@ -5,7 +5,7 @@ Integrates with Pydantic BaseSettings for secure configuration management.
 
 from sqlmodel import SQLModel, create_engine, Session
 from sqlalchemy.pool import NullPool, StaticPool, QueuePool
-from sqlalchemy import event
+from sqlalchemy import event, inspect, text
 from config import settings, is_production
 import os
 import logging
@@ -83,6 +83,32 @@ def create_db_and_tables():
         import models  # noqa: F401 - registers models
         SQLModel.metadata.create_all(engine)
         logger.info("✅ Database tables created/verified successfully")
+
+        if engine.dialect.name == "postgresql":
+            with engine.begin() as conn:
+                inspector = inspect(engine)
+                existing_columns = {
+                    column["name"]
+                    for column in inspector.get_columns("user")
+                }
+                postgres_columns = {
+                    "destiny_summary": "TEXT DEFAULT 'SYSTEM INITIALIZING: Run diagnostic scan to map trajectory timeline profiles.'",
+                    "role": "TEXT DEFAULT 'user'",
+                    "monthly_income": "DOUBLE PRECISION DEFAULT 0",
+                    "rent": "DOUBLE PRECISION DEFAULT 0",
+                    "emis": "DOUBLE PRECISION DEFAULT 0",
+                    "insurance": "DOUBLE PRECISION DEFAULT 0",
+                    "target_savings_rate": "DOUBLE PRECISION DEFAULT 0.30",
+                    "current_bank_balance": "DOUBLE PRECISION DEFAULT 0",
+                    "primary_goal": "TEXT DEFAULT 'Financial Freedom'",
+                    "goal_amount": "DOUBLE PRECISION DEFAULT 50000000",
+                }
+                for column_name, column_type in postgres_columns.items():
+                    if column_name not in existing_columns:
+                        logger.info("Adding missing PostgreSQL user column: %s", column_name)
+                        conn.execute(text(
+                            f'ALTER TABLE "user" ADD COLUMN "{column_name}" {column_type}'
+                        ))
 
         if engine.dialect.name == "sqlite":
             with engine.connect() as conn:

@@ -20,6 +20,7 @@ from fastapi.responses import RedirectResponse, Response
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlmodel import Session, select, func
 from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from database_new import get_session, lifespan_startup, lifespan_shutdown
 from models import Transaction, SMSInput, User, Goal, PlanInput, ProfileUpdate, UserProfileSnapshot
 from websocket_manager import manager
@@ -335,16 +336,27 @@ async def signup(request: Request, user_data: AuthInput, session: Annotated[Sess
     if existing:
         raise HTTPException(status_code=400, detail="Identity already exists")
 
-    new_user = User(
-        username=identifier,
-        email=user_data.email,
-        hashed_password=hash_password(user_data.password),
-        monthly_income=0.0,
-        rent=0.0,
-        current_bank_balance=0.0
-    )
-    session.add(new_user)
-    session.commit()
+    try:
+        new_user = User(
+            username=identifier,
+            email=user_data.email,
+            hashed_password=hash_password(user_data.password),
+            monthly_income=0.0,
+            rent=0.0,
+            current_bank_balance=0.0
+        )
+        session.add(new_user)
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(status_code=400, detail="Identity already exists")
+    except (SQLAlchemyError, ValueError) as error:
+        session.rollback()
+        logger.exception("Identity creation failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to create identity due to a database or password configuration error.",
+        ) from error
     return {"status": "Identity Created"}
 
 @app.post("/auth/login", responses={401: {"description": "Invalid credentials"}})

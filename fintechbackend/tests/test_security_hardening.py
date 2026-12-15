@@ -156,6 +156,28 @@ def test_short_existing_passwords_remain_usable_for_login(client):
     assert response.status_code == 200
 
 
+def test_signup_and_login_round_trip(client):
+    signup_response = client.post(
+        "/auth/signup",
+        json={
+            "username": "signup-round-trip",
+            "email": "signup-round-trip@example.invalid",
+            "password": "LongEnoughPassword123",
+        },
+    )
+    assert signup_response.status_code == 200
+
+    login_response = client.post(
+        "/auth/login",
+        json={
+            "username": "signup-round-trip",
+            "password": "LongEnoughPassword123",
+        },
+    )
+    assert login_response.status_code == 200
+    assert "access_token" in login_response.json()
+
+
 def test_signup_rejects_short_new_passwords(client):
     response = client.post(
         "/auth/signup",
