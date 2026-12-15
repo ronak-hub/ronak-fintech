@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { TrendingDown, AlertTriangle, RefreshCw, Zap, Percent } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { clearAuthToken, getAuthToken } from '@/lib/cookies';
+import { getApiBaseUrl } from '@/lib/api';
 
 interface StressTestResult {
   scenario_name: string;
@@ -53,7 +54,7 @@ export default function WealthStressSandbox() {
           return;
         }
 
-        const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001';
+        const apiBase = getApiBaseUrl();
         const response = await fetch(`${apiBase}/dashboard/summary`, {
           method: 'GET',
           headers: { 'Authorization': `Bearer ${token}` }
@@ -76,7 +77,7 @@ export default function WealthStressSandbox() {
     try {
       const token = getAuthToken();
 
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001';
+      const apiBase = getApiBaseUrl();
       const response = await fetch(`${apiBase}/simulate/stress-test`, {
         method: 'POST',
         headers: {

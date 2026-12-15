@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Target, Compass, Loader2, ArrowRight, AlertTriangle } from 'lucide-react';
 import { getAuthToken } from '@/lib/cookies';
+import { getApiBaseUrl } from '@/lib/api';
 
 interface PlanInputState {
   goal_name: string;
@@ -36,7 +37,7 @@ export default function GoalPlanner() {
 
     try {
       const token = getAuthToken();
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001';
+      const apiBase = getApiBaseUrl();
       const response = await fetch(`${apiBase}/simulate/plan`, {
         method: 'POST',
         headers: {

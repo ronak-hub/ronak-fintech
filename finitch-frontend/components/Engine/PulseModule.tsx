@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { getAuthToken } from '@/lib/cookies';
+import { getApiBaseUrl } from '@/lib/api';
 import { useIsClient } from '@/useIsClient';
 
 interface PulseModuleData {
@@ -32,7 +33,7 @@ export default function PulseModule() {
         return;
       }
 
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001';
+      const apiBase = getApiBaseUrl();
       const response = await fetch(`${apiBase}/dashboard/summary`, {
         method: 'GET',
         headers: {

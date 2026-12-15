@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useCallback } from 'react';
 import { getAuthToken } from '@/lib/cookies';
+import { getApiBaseUrl } from '@/lib/api';
 import { persistWizardData, readStoredWizardData, readStoredWizardStep, computeGoalPrediction } from '@/lib/finance';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -507,7 +508,7 @@ export default function DNACalibrator({ onComplete, initialStep }: Readonly<DNAC
                                                                             goal_amount: p.target,
                                                                             expenses,
                                                                         };
-                                                                        const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001';
+                                                                        const apiBase = getApiBaseUrl();
                                                                         const token = getAuthToken();
                                                                         await fetch(`${apiBase}/user/setup`, {
                                                                             method: 'POST',

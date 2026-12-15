@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
 import { getAuthToken } from '@/lib/cookies';
+import { getApiBaseUrl } from '@/lib/api';
 import { persistWizardData, readStoredWizardData } from '@/lib/finance';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -176,7 +177,7 @@ export default function GoalDetailPage() {
     // Also attempt to persist the important fields to the backend (best-effort).
     // Prepare numeric values safely and avoid throwing in environments without fetch
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001';
+      const apiBase = getApiBaseUrl();
       const token = getAuthToken();
       const toAmount = (value: unknown) => {
         const parsed = Number(value);
@@ -228,7 +229,7 @@ export default function GoalDetailPage() {
     (async () => {
       try {
         const token = getAuthToken();
-        const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001';
+        const apiBase = getApiBaseUrl();
         const res = await fetch(`${apiBase}/dashboard/summary`, {
           headers: {
             'Content-Type': 'application/json',

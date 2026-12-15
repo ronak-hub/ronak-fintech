@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContaine
 import { TrendingUp, Rocket, Calendar, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getAuthToken } from '@/lib/cookies';
+import { getApiBaseUrl } from '@/lib/api';
 import { readStoredWizardData } from '@/lib/finance';
 
 const sliderStyles = `
@@ -131,7 +132,7 @@ export default function FreedomPathPage() {
         return;
       }
 
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001'; 
+      const apiBase = getApiBaseUrl();
       const response = await fetch(`${apiBase}/dashboard/summary`, {
         method: 'GET',
         headers: { 'Authorization': `Bearer ${token}` }
@@ -160,7 +161,7 @@ export default function FreedomPathPage() {
     setSimulating(true);
     try {
       const token = getAuthToken();
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001';
+      const apiBase = getApiBaseUrl();
       const response = await fetch(`${apiBase}/simulate/trajectory`, {
         method: 'POST',
         headers: {

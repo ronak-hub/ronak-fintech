@@ -4,17 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Activity, ShieldAlert, ArrowDownRight, RefreshCw, Layers, Plus, Trash2, Upload, CheckCircle2, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { clearAuthToken, getAuthToken } from '@/lib/cookies';
-
-const getApiBaseCandidates = () => {
-  const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
-  return Array.from(new Set([
-    configured,
-    'http://127.0.0.1:8002',
-    'http://localhost:8002',
-    'http://127.0.0.1:8001',
-    'http://localhost:8001',
-  ].filter(Boolean) as string[]));
-};
+import { getApiBaseCandidates } from '@/lib/api';
 
 export default function WealthAuditPage() {
   type ExtraExpense = {

@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, Legend, ResponsiveContai
 import { TrendingUp, Zap, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { clearAuthToken, getAuthToken } from '@/lib/cookies';
+import { getApiBaseUrl } from '@/lib/api';
 import { readStoredWizardData } from '@/lib/finance';
 interface OptimizationSuggestion {
   category: string;
@@ -47,7 +48,7 @@ interface WizardSnapshot {
   expenses?: Array<{ category?: string; amount?: number | string }>;
 }
 
-const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:8001';
+const apiBase = getApiBaseUrl();
 
 export default function CapitalOptimizationCenter() {
   const [loading, setLoading] = useState(true);

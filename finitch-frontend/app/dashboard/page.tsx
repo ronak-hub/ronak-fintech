@@ -12,6 +12,7 @@ import DashboardSummaryCards from '@/components/Dashboard/DashboardSummaryCards'
 import DashboardCommandBar from '@/components/Dashboard/DashboardCommandBar';
 import { getAuthToken } from '@/lib/cookies';
 import { getEffectiveSavingsAmount, hasMeaningfulWizardData, readStoredWizardData, readStoredWizardStep } from '@/lib/finance';
+import { getApiBaseCandidates } from '@/lib/api';
 import DashboardSidebar from '@/components/Dashboard/DashboardSidebar';
 import FinancialProfile from '@/components/Dashboard/FinancialProfile';
 import RecentTransactions from '@/components/Dashboard/RecentTransactions';
@@ -76,16 +77,7 @@ interface DashboardDNAInput {
   wizard_step?: number;
 }
 
-const getApiBaseCandidates = () => {
-    const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
-    return Array.from(new Set([
-        configured,
-        'http://127.0.0.1:8001',
-        'http://127.0.0.1:8002',
-        'http://localhost:8001',
-        'http://localhost:8002',
-    ].filter(Boolean) as string[]));
-};
+
 
 export default function VaulticDashboard() {
     const [backendSetup, setBackendSetup] = useState(false);

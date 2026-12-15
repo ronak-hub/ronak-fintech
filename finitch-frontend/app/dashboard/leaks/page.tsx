@@ -4,6 +4,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { Bell, Flame, CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { clearAuthToken, getAuthToken } from '@/lib/cookies';
+import { getApiBaseUrl } from '@/lib/api';
 interface LeakSummary {
   wealth_leaks?: {
     monthly_impact?: number;
@@ -79,7 +80,7 @@ export default function NeuralLeaksPage() {
         return;
       }
       
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8001';
+      const apiBase = getApiBaseUrl();
       // Fetch both summary and transaction data
       const [summaryRes, txRes] = await Promise.all([
         fetch(`${apiBase}/dashboard/summary`, {
