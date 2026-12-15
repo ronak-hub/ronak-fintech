@@ -352,14 +352,16 @@ async def signup(request: Request, user_data: AuthInput, session: Annotated[Sess
         raise HTTPException(status_code=400, detail="Identity already exists")
     except (SQLAlchemyError, ValueError) as error:
         session.rollback()
+        sqlstate = getattr(getattr(error, "orig", None), "pgcode", None)
         logger.error(
-            "Identity creation failed: exception=%s",
+            "Identity creation failed: exception=%s sqlstate=%s",
             type(error).__name__,
+            sqlstate or "unknown",
         )
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to create identity due to a database or password configuration error.",
-        ) from error
+        detail = "Unable to create identity due to a database or password configuration error."
+        if sqlstate:
+            detail = f"Identity database write failed (PostgreSQL SQLSTATE {sqlstate})."
+        raise HTTPException(status_code=500, detail=detail) from error
     return {"status": "Identity Created"}
 
 @app.post("/auth/login", responses={401: {"description": "Invalid credentials"}})
